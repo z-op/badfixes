@@ -1,5 +1,5 @@
 --[[
-Bad fixes
+Bad fixes (unified for axiom / badworld)
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -17,36 +17,27 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 --------------------------------------------------------------------------------
 local title = "Bad Fixes"
-local version = "0.0.5"
+local version = "0.1.0"
 local mname = "badfixes"
 local MP = core.get_modpath("badfixes")
 local S = core.get_translator("badfixes")
 --------------------------------------------------------------------------------
-dofile(MP.."/nodes.lua")
-dofile(MP.."/recipes.lua")
+-- Общая часть: одинакова для всех серверов
 dofile(MP.."/enchants.lua")
 dofile(MP.."/stairs.lua")
-dofile(MP.."/signs_bot.lua")
 
-core.register_alias("homedecor:television", "xdecor:tv")
-
---[[
-core.register_alias("goblins:mushroom_goblin", "default:stone")
-core.register_alias("goblins:mushroom_goblin1", "default:stone")
-core.register_alias("goblins:mushroom_goblin2", "default:stone")
-core.register_alias("goblins:mushroom_goblin3", "default:stone")
-core.register_alias("goblins:mushroom_goblin4", "default:stone")
-core.register_alias("goblins:stone_with_coal_trap", "default:stone_with_coal")
-core.register_alias("goblins:moss", "default:stone")
-core.register_alias("goblins:mossycobble_trap", "default:stone")
-core.register_alias("goblins:stone_with_iron_trap", "default:stone_with_iron")
-core.register_alias("goblins:dirt_with_bone", "default:stone")
-core.register_alias("goblins:stone_with_copper_trap", "default:stone_with_copper")
-core.register_alias("goblins:cobble_with_moss", "default:stone")
-core.register_alias("goblins:dirt_with_stuff", "etherium_stuff:crystal_glass")
-core.register_alias("goblins:stone_with_gold_trap", "default:stone_with_gold")
-core.register_alias("goblins:stone_with_diamond_trap", "default:stone_with_diamond")
---]]
+-- Серверная часть: выбор по servername из minetest.conf
+-- (axiom: servername = axiom, badworld: servername = badworld)
+local servername = core.settings:get("servername") or "default"
+local server_script = MP .. "/server/" .. servername .. ".lua"
+local fh = io.open(server_script, "r")
+if fh then
+	fh:close()
+	dofile(server_script)
+else
+	core.log("warning", "[badfixes] unknown servername '" .. servername ..
+		"' - only common fixes loaded (missing server/" .. servername .. ".lua)")
+end
 
 core.register_chatcommand("node_dump", {
 	description = "Node dump",
@@ -173,3 +164,4 @@ then
 
 	core.log("action", "[Mod] "..mname.." [v"..version.."] loaded.")
 end
+

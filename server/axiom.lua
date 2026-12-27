@@ -1,3 +1,9 @@
+-- axiom: сервер-специфичная часть badfixes.
+local MP = core.get_modpath("badfixes")
+
+dofile(MP.."/nodes.lua")
+
+-- recipes (axiom)
 if minetest.global_exists("techage") then
 
 core.clear_craft({output = "basic_materials:ic"})
@@ -264,3 +270,79 @@ core.register_craft({
         { '', '', ''},
     }
 })
+
+dofile(MP.."/signs_bot.lua")
+
+core.register_alias("homedecor:television", "xdecor:tv")
+
+--[[
+core.register_alias("goblins:mushroom_goblin", "default:stone")
+core.register_alias("goblins:mushroom_goblin1", "default:stone")
+core.register_alias("goblins:mushroom_goblin2", "default:stone")
+core.register_alias("goblins:mushroom_goblin3", "default:stone")
+core.register_alias("goblins:mushroom_goblin4", "default:stone")
+core.register_alias("goblins:stone_with_coal_trap", "default:stone_with_coal")
+core.register_alias("goblins:moss", "default:stone")
+core.register_alias("goblins:mossycobble_trap", "default:stone")
+core.register_alias("goblins:stone_with_iron_trap", "default:stone_with_iron")
+core.register_alias("goblins:dirt_with_bone", "default:stone")
+core.register_alias("goblins:stone_with_copper_trap", "default:stone_with_copper")
+core.register_alias("goblins:cobble_with_moss", "default:stone")
+core.register_alias("goblins:dirt_with_stuff", "etherium_stuff:crystal_glass")
+core.register_alias("goblins:stone_with_gold_trap", "default:stone_with_gold")
+core.register_alias("goblins:stone_with_diamond_trap", "default:stone_with_diamond")
+--]]
+
+-- Используем API из unified_inventory для команд home/sethome
+if unified_inventory then
+    -- Перерегистрируем команду /sethome с использованием API unified_inventory
+    core.register_chatcommand("sethome", {
+        params = "",
+        description = "Установить точку дома",
+        func = function(name)
+            local player = core.get_player_by_name(name)
+            if not player then
+                return false, "Игрок не найден"
+            end
+
+            -- Используем функцию из api.lua
+            unified_inventory.set_home(player, player:get_pos())
+            return true, "Дом установлен!"
+        end
+    })
+
+    -- Перерегистрируем команду /home с использованием API unified_inventory
+    core.register_chatcommand("home", {
+        params = "",
+        description = "Телепортироваться домой",
+        func = function(name)
+            local player = core.get_player_by_name(name)
+            if not player then
+                return false, "Игрок не найден"
+            end
+
+            -- Используем функцию из api.lua
+            local success = unified_inventory.go_home(player)
+            if success then
+                return true, "Телепортация домой..."
+            else
+                return false, "Дом не установлен! Используйте /sethome"
+            end
+        end
+    })
+
+    core.log("action", "["..mname.."] Команды 'home' и 'sethome' переопределены через unified_inventory API")
+else
+    core.log("warning", "["..mname.."] unified_inventory не найден, команды home/sethome не будут работать")
+
+    -- Если unified_inventory не загружен, удаляем команды
+    if core.registered_chatcommands["home"] then
+        core.unregister_chatcommand("home")
+    end
+
+    if core.registered_chatcommands["sethome"] then
+        core.unregister_chatcommand("sethome")
+    end
+end
+
+
