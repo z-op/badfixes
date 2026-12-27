@@ -103,58 +103,6 @@ core.register_chatcommand("mods", {
     end
 })
 
--- Используем API из unified_inventory для команд home/sethome
-if unified_inventory then
-    -- Перерегистрируем команду /sethome с использованием API unified_inventory
-    core.register_chatcommand("sethome", {
-        params = "",
-        description = "Установить точку дома",
-        func = function(name)
-            local player = core.get_player_by_name(name)
-            if not player then
-                return false, "Игрок не найден"
-            end
-
-            -- Используем функцию из api.lua
-            unified_inventory.set_home(player, player:get_pos())
-            return true, "Дом установлен!"
-        end
-    })
-
-    -- Перерегистрируем команду /home с использованием API unified_inventory
-    core.register_chatcommand("home", {
-        params = "",
-        description = "Телепортироваться домой",
-        func = function(name)
-            local player = core.get_player_by_name(name)
-            if not player then
-                return false, "Игрок не найден"
-            end
-
-            -- Используем функцию из api.lua
-            local success = unified_inventory.go_home(player)
-            if success then
-                return true, "Телепортация домой..."
-            else
-                return false, "Дом не установлен! Используйте /sethome"
-            end
-        end
-    })
-
-    core.log("action", "["..mname.."] Команды 'home' и 'sethome' переопределены через unified_inventory API")
-else
-    core.log("warning", "["..mname.."] unified_inventory не найден, команды home/sethome не будут работать")
-
-    -- Если unified_inventory не загружен, удаляем команды
-    if core.registered_chatcommands["home"] then
-        core.unregister_chatcommand("home")
-    end
-
-    if core.registered_chatcommands["sethome"] then
-        core.unregister_chatcommand("sethome")
-    end
-end
-
 
 if (core.settings:get("debug_log_level") == nil)
 or (core.settings:get("debug_log_level") == "action")
@@ -164,4 +112,3 @@ then
 
 	core.log("action", "[Mod] "..mname.." [v"..version.."] loaded.")
 end
-

@@ -1,5 +1,6 @@
 -- axiom: сервер-специфичная часть badfixes.
 local MP = core.get_modpath("badfixes")
+local mname = "badfixes"
 
 dofile(MP.."/nodes.lua")
 
